@@ -1,0 +1,101 @@
+# UniSec
+
+UniSec은 Unity 프로젝트의 C# 식별자를 난독화하고 비밀번호로 원래 철자를 복원하는 Windows CLI입니다. 프로젝트 루트나 하위 폴더에서 실행하거나 `--path`로 다른 프로젝트를 지정할 수 있습니다.
+
+## 설치
+
+Windows x64 배포본을 풀고 PowerShell에서 `.\install.ps1`을 실행합니다. 스크립트는 `%LOCALAPPDATA%\UniSec`에 실행 파일을 복사하고 사용자 PATH에 등록합니다. CMD나 PowerShell을 새로 열고 `unisec version`으로 확인합니다. 제거할 때는 `.\uninstall.ps1`을 실행합니다.
+
+소스에서 빌드하려면 .NET 10 SDK가 필요합니다. 아래 명령은 .NET 런타임이 포함된 Windows x64 단일 실행 파일을 생성합니다.
+
+```powershell
+dotnet publish .\src\UniSec\UniSec.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o .\dist\win-x64
+.\scripts\install.ps1
+```
+
+## 사용
+
+1. Unity Editor에서 대상 플랫폼의 스크립트 컴파일이 완료됐는지 확인합니다. 코드와 설정을 변경하기 전에 Unity Editor와 외부 편집기를 닫습니다.
+2. 프로젝트 루트나 하위 폴더에서 `unisec init`을 실행합니다. 12자 이상의 비밀번호와 선택 사항인 힌트를 입력하고, 한 번 표시되는 복구 키를 별도로 보관합니다.
+3. `unisec backup`으로 ZIP 백업을 만들고 안전한 별도 위치에 복사합니다.
+4. `unisec preview`에서 대상 파일과 제외 사유를 확인한 뒤 `unisec encode`를 실행합니다.
+5. `unisec verify`로 컴파일 입력과 변환된 식별자를 검사합니다. 필요한 Unity 플랫폼에서 스크립트 컴파일 및 동작을 검증합니다. 원래 이름이 필요하면 `unisec decode`를 실행합니다.
+
+```powershell
+unisec preview --path "C:\Unity Projects\My Game"
+unisec decode --path "C:\Unity Projects\My Game" --dry-run
+unisec restore --from ".unisec\backups\saved.zip" --dry-run
+```
+
+| 명령 | 동작 |
+| --- | --- |
+| `init` | 프로젝트 키와 비밀번호를 설정하고 복구 키를 한 번 표시합니다. |
+| `encode` | 변경 전 자동 백업을 만들고 대상 식별자를 난독화합니다. |
+| `decode` | 변경 전 자동 백업을 만들고 식별자를 원래 철자로 복원합니다. |
+| `hint` | 비밀번호 입력 없이 힌트를 확인합니다. |
+| `recover` | 복구 키로 비밀번호를 재설정합니다. |
+| `passwd` | 기존 비밀번호로 인증하고 비밀번호를 변경합니다. |
+| `preview` | `encode --dry-run`과 같은 분석을 실행합니다. |
+| `status` | 설정과 예약 접두사 사용 현황을 보여 줍니다. |
+| `verify` | 현재 코드와 복원 계획을 Roslyn으로 검사하고 난독화된 이름을 인증합니다. |
+| `backup` | C# 소스와 프로젝트 설정을 `.unisec/backups` 아래 ZIP 파일에 저장합니다. |
+| `restore --from <zip>` | 직전 상태를 별도로 백업하고 지정한 ZIP의 소스와 설정을 복원합니다. |
+| `help`, `version` | 도움말과 버전을 출력합니다. |
+
+`--dry-run`을 지정하면 프로젝트 파일과 백업 ZIP을 생성하거나 수정하지 않습니다. 비밀번호와 복구 키는 실제 터미널에서만 입력할 수 있습니다. 소스 변경 시 Git 작업 트리에 미커밋 변경이 있으면 경고합니다.
+
+## 난독화 범위와 제외 설정
+
+기본 대상은 Roslyn으로 분석 가능한 지역 변수, 지역 함수와 그 매개변수입니다. 필드, 클래스명, Unity 수명주기 함수, Inspector·애니메이션에서 호출될 수 있는 인스턴스 메서드, 외부 API, 인터페이스 구현, 재정의를 보존합니다. `nameof`, 추론되는 익명 객체 및 튜플 멤버 이름, 확인 가능한 문자열 참조, 호출 인수 표현식처럼 이름 변경이 동작에 영향을 줄 수 있는 위치도 제외합니다.
+
+`.unisec.json`의 `targets` 값을 편집해 파일과 심볼을 제외할 수 있습니다.
+
+```json
+{
+  "includeFiles": ["Assets/*.cs"],
+  "excludeFiles": ["Assets/ThirdParty/*", "Assets/Editor/EntryPoint.cs"],
+  "excludeSymbols": ["Game.Player", "Callback"],
+  "responseDirectory": "Library/Bee/artifacts/1900b0aE.dag",
+  "renamePrivateMethods": false
+}
+```
+
+`*`는 경로 구분자까지 포함한 임의 문자열, `?`는 임의 문자 하나에 대응합니다. 파일 패턴은 프로젝트 상대 경로와 대소문자 구분 없이 비교합니다. 심볼 패턴은 대소문자를 구분하며 단순 이름이나 Roslyn 표시 이름을 사용합니다. 같은 철자가 제외 영역 또는 분석할 수 없는 위치에 나타나면 해당 이름을 함께 보존합니다. `decode`는 제외 설정을 바꾼 뒤에도 원래 이름을 복원합니다.
+
+`renamePrivateMethods: true`는 일부 비공개 정적 메서드와 매개변수를 대상에 추가합니다. 텍스트 형식 Unity 에셋의 UnityEvent와 Animation Event 콜백 이름도 제외 판정에 사용합니다. 이 옵션을 쓸 때는 리플렉션, 조합된 문자열, 네이티브 플러그인, 바이너리 및 커스텀 직렬화가 참조하는 이름을 `excludeSymbols`에 추가합니다. [UnityEvent 소스](https://github.com/Unity-Technologies/UnityCsReference/blob/master/Runtime/Export/UnityEvent/UnityEvent.cs) · [Animation Event 소스](https://github.com/Unity-Technologies/UnityCsReference/blob/master/Editor/Mono/ImportSettings/AnimationClipInfoProperties.cs)
+
+## 분석과 검증 범위
+
+- Unity Bee의 `Library/Bee/artifacts/*.dag` 폴더에서 `.rsp`와 동반 `.rsp2`를 읽어 Unity의 어셈블리별 소스, 심볼, 메타데이터 참조를 사용합니다. 전체 소스를 포함하는 프로필이 여러 개면 `targets.responseDirectory`를 지정합니다.
+- 분석 범위의 C# 파일이 컴파일 응답에 빠져 있거나, 참조가 없거나, 소스 컴파일 진단에 오류가 있으면 작업을 중단합니다. 현재 플랫폼에서 제외된 스크립트 때문에 작업을 실행할 수 없는 프로젝트도 있습니다. 조건부 컴파일 지시문이 있는 파일은 인코딩 대상에서 제외합니다.
+- 검증 범위는 선택한 프로필의 Roslyn 소스 진단입니다. Unity 게임 빌드, 다른 플랫폼, 소스 생성기, 애널라이저, IL 후처리와 실행 동작은 별도로 검증해야 합니다. 씬, 프리팹, 애니메이션, 메타 파일은 변경 범위에서 제외합니다.
+- UTF-8과 BOM이 있는 UTF-16 및 UTF-32를 지원합니다. 들여쓰기, 줄 끝, BOM을 유지하며 인코딩을 적용하기 전에 원본으로 바이트 단위 복원이 가능한지 확인합니다. `_obf_`는 예약 접두사입니다. 식별자를 인증할 수 없거나, 복원하려는 이름이 새로 작성한 이름과 충돌하면 중단합니다.
+
+## 키와 백업으로 복구
+
+- 같은 프로젝트의 동일한 식별자 철자는 프로젝트 마스터 키와 AES-SIV, Base32를 거쳐 같은 이름으로 변환됩니다. 소스 본문은 읽을 수 있으므로 비밀 값은 별도로 관리합니다.
+- `.unisec.json`에는 PBKDF2-HMAC-SHA256으로 파생한 비밀번호 키와 HKDF로 파생한 별도의 복구용 키로 각각 AES-GCM 암호화한 마스터 키가 들어 있습니다. 비밀번호와 복구 키 원문, 이름 매핑은 저장하지 않습니다. 힌트는 평문입니다.
+- 비밀번호를 잊으면 `unisec recover`에서 복구 키를 입력합니다. 암호를 바꾼 뒤에는 최신 설정을 백업합니다. 오래된 ZIP으로 설정을 복원하면 당시 비밀번호가 다시 필요합니다.
+- 설정을 잃었거나 작업이 중단되면 동일한 프로젝트의 신뢰할 수 있는 ZIP을 선택합니다. `unisec restore --from <zip> --dry-run`으로 변경 내역을 확인한 뒤 실제 복원을 실행합니다. 설정 파일과 그 백업을 모두 잃으면 비밀번호와 복구 키가 있어도 기존 이름을 복원할 수 없습니다.
+- ZIP은 소스와 설정을 평문으로 담고 SHA-256 체크섬으로 손상을 검사합니다. 복원은 ZIP에 들어 있는 파일만 덮어쓰고 이후 추가된 파일은 유지합니다. Unity 에셋과 메타 파일은 별도로 백업합니다.
+- 파일별 원자적 교체와 오류 발생 시 롤백을 사용합니다. 전원 장애나 강제 종료로 일부 파일이 교체됐으면 자동 백업으로 복원합니다.
+
+## 프로젝트 구조 및 테스트
+
+| 경로 | 역할 |
+| --- | --- |
+| `src/UniSec/Program.cs` | CLI, 터미널 입력, 진행 상태 |
+| `src/UniSec/Compilation.cs` | Unity 컴파일 응답 로드, Roslyn 검증 |
+| `src/UniSec/Obfuscation.cs` | 의미 분석, 제외 판정, 이름 변환 |
+| `src/UniSec/Security.cs` | 설정, 마스터 키 보호, 식별자 암호화 |
+| `src/UniSec/ProjectFiles.cs` | 프로젝트 탐색, 변경 반영, 롤백, ZIP 백업 |
+| `scripts/` | Windows 설치 및 제거 |
+| `tests/UniSec.Tests/` | 자동화 통합 및 회귀 테스트 |
+
+```powershell
+dotnet run --project .\tests\UniSec.Tests\UniSec.Tests.csproj
+```
+
+임시 Unity 형식 프로젝트와 컴파일 응답으로 왕복 변환, 자격 증명, 제외 정책, 컴파일 오류, 백업과 롤백을 확인합니다.
+
+참고 자료는 [Unity 어셈블리 정의 문서](https://docs.unity3d.com/Manual/assembly-definition-files.html)와 [AES-SIV 라이브러리](https://github.com/dorssel/dotnet-aes-extra)에서 확인할 수 있습니다.

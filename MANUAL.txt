@@ -1,0 +1,170 @@
+======================================================================
+UniSec 1.0.0 사용 설명서 / User Manual
+Windows x64 · 한국어 / English
+======================================================================
+
+[한국어]
+
+1. UniSec 소개
+   UniSec은 Unity 프로젝트의 C# 식별자를 난독화하고 원래 이름으로
+   복원하는 명령줄 도구입니다. 프로젝트 루트나 하위 폴더에서 실행하면
+   Unity 프로젝트를 자동으로 찾습니다. 다른 프로젝트를 지정하려면
+   명령 뒤에 --path "C:\Unity Projects\My Game"을 붙이세요.
+
+2. 설치와 제거
+   Windows x64 배포 ZIP의 압축을 풀고 해당 폴더를 PowerShell에서 엽니다.
+   .\install.ps1을 실행하면 unisec.exe가 %LOCALAPPDATA%\UniSec에
+   설치되고 사용자 PATH에 등록됩니다. 배포본에 .NET 런타임이 포함되어
+   있습니다. CMD나 PowerShell을 새로 열고 unisec version으로 확인하세요.
+   제거할 때는 배포 폴더에서 .\uninstall.ps1을 실행하세요.
+
+3. 처음 사용하는 순서
+   1) 대상 플랫폼에서 Unity 스크립트 컴파일을 완료한 뒤 Editor와
+      외부 편집기를 닫습니다.
+   2) 프로젝트 폴더에서 unisec init을 실행합니다. 12자 이상의 비밀번호를
+      두 번 입력하고, 필요하면 힌트를 설정합니다. 한 번만 표시되는
+      복구 키는 프로젝트와 별도로 보관합니다.
+   3) unisec backup을 실행하고 .unisec/backups의 ZIP을 안전한 위치에
+      복사합니다.
+   4) unisec preview로 대상 파일과 제외 사유를 확인합니다.
+   5) unisec encode로 난독화하고 unisec verify로 검사합니다.
+   6) Unity를 열어 사용하는 플랫폼에서 스크립트가 컴파일되고
+      예상대로 동작하는지 확인합니다.
+
+4. 명령어
+   unisec init               프로젝트 설정, 비밀번호 및 복구 키를 생성합니다.
+   unisec preview            난독화할 파일과 제외 사유를 미리 봅니다.
+   unisec encode             소스를 자동 백업한 뒤 식별자를 난독화합니다.
+   unisec decode             소스를 자동 백업한 뒤 원래 식별자를 복원합니다.
+   unisec status             설정 파일과 난독화된 이름의 현황을 봅니다.
+   unisec verify             현재 코드와 복원 계획을 검사합니다.
+   unisec hint               비밀번호 힌트를 표시합니다.
+   unisec passwd             기존 비밀번호로 인증하고 새 비밀번호를 설정합니다.
+   unisec recover            복구 키로 새 비밀번호를 설정합니다.
+   unisec backup             C# 소스와 설정을 ZIP으로 백업합니다.
+   unisec restore --from <zip>
+                             직전 상태를 백업하고 지정한 ZIP을 복원합니다.
+   unisec help               도움말을 표시합니다.
+   unisec version            버전을 표시합니다.
+
+   --dry-run을 붙이면 프로젝트 파일을 쓰기 전에 작업 내용을 확인할 수
+   있습니다. 비밀번호와 복구 키는 대화형 터미널에 입력하세요.
+
+   unisec preview --path "C:\Unity Projects\My Game"
+   unisec decode --dry-run
+   unisec restore --from ".unisec\backups\saved.zip" --dry-run
+
+5. 변경 범위와 문제 해결
+   기본 대상은 Assets 아래의 지역 변수, 지역 함수와 그 매개변수입니다.
+   클래스명과 필드, Unity 생명주기 함수, 외부 API는 보존합니다.
+   .unisec.json의 targets.excludeFiles와 targets.excludeSymbols에서
+   파일 및 이름을 더 제외할 수 있습니다. targets.renamePrivateMethods를
+   true로 설정하면 일부 비공개 정적 메서드와 매개변수도 대상이 됩니다.
+   리플렉션, 조합한 문자열, 플러그인, 커스텀 직렬화가 참조하는 이름은
+   이 옵션을 켜기 전에 제외 목록에 추가하세요.
+
+   컴파일 응답이나 참조를 찾을 수 없으면 Unity Editor에서 스크립트
+   컴파일을 다시 완료한 뒤 시도하세요. 여러 프로필 중 선택이 필요하면
+   targets.responseDirectory에 실제 Library/Bee/artifacts/*.dag 폴더의
+   프로젝트 상대 경로를 지정하세요. UniSec의 검증 범위는 선택한
+   컴파일 프로필의 Roslyn 검사입니다.
+
+6. 비밀번호 및 백업 복구
+   비밀번호를 잊었으면 unisec hint로 힌트를 확인하거나 unisec recover에
+   복구 키를 입력하세요. 비밀번호를 바꾼 뒤에는 최신 설정을 다시
+   백업하세요. 오래된 ZIP을 복원하면 당시 비밀번호가 다시 적용됩니다.
+
+   설정을 잃었거나 파일 변경이 중단됐으면 같은 프로젝트의 신뢰할 수
+   있는 ZIP을 선택하세요. unisec restore --from <zip> --dry-run으로
+   변경 내역을 확인한 뒤 --dry-run 없이 실행합니다. ZIP에 들어 있는
+   파일만 덮어씁니다. 설정과 그 백업을 모두 분실하면 비밀번호와 복구
+   키가 있어도 이름을 복원할 수 없습니다.
+
+   ZIP에는 읽을 수 있는 C# 소스와 프로젝트 설정이 들어 있습니다.
+   ZIP과 복구 키는 접근이 제한된 위치에 각각 보관하세요. 씬, 프리팹
+   및 .meta 파일은 별도의 Unity 프로젝트 백업으로 보관하세요.
+
+======================================================================
+[English]
+
+1. About UniSec
+   UniSec is a command-line tool that obfuscates C# identifiers in Unity
+   projects and restores their original names. Run it from the project
+   root or a subfolder to detect the project automatically. To specify
+   another project, append --path "C:\Unity Projects\My Game".
+
+2. Install and uninstall
+   Extract the Windows x64 ZIP and open its folder in PowerShell. Run
+   .\install.ps1 to install unisec.exe in %LOCALAPPDATA%\UniSec and add
+   it to your user PATH. The release includes the .NET runtime.
+   Open a new CMD or PowerShell window and run unisec version to check.
+   To uninstall, run .\uninstall.ps1 from the release folder.
+
+3. First-time workflow
+   1) Let Unity finish compiling scripts for your target platform, then
+      close the Editor and any external editors.
+   2) Run unisec init from the project folder. Enter a password of at
+      least 12 characters twice and provide an optional hint. Store the
+      recovery key separately from the project. It is shown once.
+   3) Run unisec backup and copy the ZIP from .unisec/backups to a safe
+      location.
+   4) Run unisec preview to review planned files and exclusions.
+   5) Run unisec encode, then run unisec verify.
+   6) Open Unity and check that scripts compile and behave as expected on
+      the platforms you use.
+
+4. Commands
+   unisec init               Create settings, password, and recovery key.
+   unisec preview            Review planned files and exclusions.
+   unisec encode             Back up sources and obfuscate identifiers.
+   unisec decode             Back up sources and restore original names.
+   unisec status             Show settings and obfuscated-name status.
+   unisec verify             Check current source and the decode plan.
+   unisec hint               Display the password hint.
+   unisec passwd             Authenticate and set a new password.
+   unisec recover            Set a new password using the recovery key.
+   unisec backup             Save C# sources and settings to a ZIP.
+   unisec restore --from <zip>
+                             Back up current files and restore the ZIP.
+   unisec help               Display command help.
+   unisec version            Display the version.
+
+   Append --dry-run to inspect planned changes before writing project
+   files. Enter passwords and recovery keys in an interactive terminal.
+
+   unisec preview --path "C:\Unity Projects\My Game"
+   unisec decode --dry-run
+   unisec restore --from ".unisec\backups\saved.zip" --dry-run
+
+5. Scope and troubleshooting
+   By default, UniSec targets local variables, local functions, and
+   their parameters in Assets. Class names, fields, Unity lifecycle
+   methods, and public APIs are preserved. To exclude more files or
+   names, use targets.excludeFiles and targets.excludeSymbols in
+   .unisec.json. Setting targets.renamePrivateMethods to true adds some
+   private static methods and their parameters. Exclude names referenced
+   by reflection, built-up strings, plug-ins, or custom serialization
+   before enabling this option.
+
+   If compiler response files or references are missing, let the Unity
+   Editor finish compiling scripts again and retry. If several profiles
+   are available, set targets.responseDirectory to the project-relative
+   path of the intended Library/Bee/artifacts/*.dag directory. UniSec
+   verifies the selected compilation profile with Roslyn.
+
+6. Password and backup recovery
+   If you forget the password, run unisec hint or enter the recovery
+   key in unisec recover. Back up the latest settings after changing
+   the password. Restoring an older ZIP reinstates its password.
+
+   If settings are lost or a change is interrupted, choose a trusted
+   ZIP from the same project. Review it with
+   unisec restore --from <zip> --dry-run, then run the command without
+   --dry-run. Restore overwrites only files included in the ZIP. If the
+   settings file and all its backups are lost, the password and recovery
+   key alone cannot restore the original identifiers.
+
+   The ZIP contains readable C# sources and project settings. Store it
+   and the recovery key separately in access-controlled locations.
+   Keep scenes, prefabs, and .meta files in a separate Unity project
+   backup.
