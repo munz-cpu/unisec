@@ -19,6 +19,8 @@ dotnet publish .\src\UniSec\UniSec.csproj -c Release -r win-x64 --self-contained
 
 GitHub 릴리스에는 `v1.1.0`처럼 `vMAJOR.MINOR.PATCH` 형식의 정식 태그를 지정하고, 대응하는 이름의 ZIP(예를 들어 `UniSec-1.1.0-win-x64.zip`)을 Assets에 첨부합니다. ZIP 최상단의 `unisec.exe` 버전은 태그와 일치해야 합니다. UniSec은 GitHub가 제공하는 SHA-256을 검증한 다음 실행 파일을 교체하고, 직전 실행 파일을 `unisec.exe.previous`로 보관합니다.
 
+공개 정식 릴리스가 없으면 `unisec update`는 같은 저장소의 공개 `main`을 확인합니다. `src/UniSec/UniSec.csproj`의 `<Version>`이 설치된 버전보다 높을 때만 해당 커밋의 소스를 임시 폴더에 내려받아 Windows 실행 파일을 빌드합니다. 이 경로에는 .NET 10 SDK와 NuGet 접근이 필요합니다. 빌드에 성공하고 실행 파일 버전이 일치하면 교체합니다. `--dry-run`에서는 버전만 비교합니다. [GitHub 저장소 아카이브 문서](https://docs.github.com/en/rest/repos/contents) · [.NET 단일 실행 파일 배포 문서](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file)
+
 ## 사용
 
 `unisec language korean`으로 오류 메시지와 `unisec help`의 언어를 한국어로 바꾸고, `unisec language english`로 영어로 바꿀 수 있습니다. 기본값은 영어입니다. `unisec language`로 현재 설정을 확인할 수 있으며, 설정은 사용자별로 저장되어 모든 프로젝트에 적용됩니다. `MANUAL.txt`에서는 한국어와 영어 설명을 모두 볼 수 있습니다.

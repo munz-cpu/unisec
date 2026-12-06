@@ -1,5 +1,5 @@
 ======================================================================
-UniSec 1.2.1 사용 설명서 / User Manual
+UniSec 1.2.2 사용 설명서 / User Manual
 Windows x64 · 한국어 / English
 ======================================================================
 
@@ -24,6 +24,11 @@ Windows x64 · 한국어 / English
    v1.1.0 같은 정식 태그와 UniSec-1.1.0-win-x64.zip 같은 대응
    배포 파일을 등록합니다. 직전 실행 파일은 unisec.exe.previous에
    보관됩니다.
+
+   공개 정식 릴리스가 없으면 같은 저장소의 공개 main에서 버전을
+   확인합니다. csproj의 Version이 현재 설치 버전보다 높을 때만
+   지정한 커밋을 내려받아 임시 폴더에서 빌드한 뒤 교체합니다.
+   이 방법에는 .NET 10 SDK와 NuGet 접근이 필요합니다.
 
 3. 처음 사용하는 순서
    1) 대상 플랫폼에서 Unity 스크립트 컴파일을 완료한 뒤 Editor와
@@ -151,6 +156,12 @@ Windows x64 · 한국어 / English
    stable tag such as v1.1.0 and the matching asset, for example
    UniSec-1.1.0-win-x64.zip. The previous executable is kept as
    unisec.exe.previous.
+
+   With no public stable release, UniSec checks main in the same public
+   repository. If the csproj Version is higher than the installed version,
+   UniSec downloads that exact commit and builds it in a temporary folder
+   before replacing the executable. This requires the .NET 10 SDK and
+   access to NuGet.
 
 3. First-time workflow
    1) Let Unity finish compiling scripts for your target platform, then
