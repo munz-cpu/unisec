@@ -1,5 +1,5 @@
 ======================================================================
-UniSec 1.2.2 사용 설명서 / User Manual
+UniSec 1.2.3 사용 설명서 / User Manual
 Windows x64 · 한국어 / English
 ======================================================================
 
@@ -102,6 +102,10 @@ Windows x64 · 한국어 / English
    targets.responseDirectory에 실제 Library/Bee/artifacts/*.dag 폴더의
    프로젝트 상대 경로를 지정하세요. UniSec의 검증 범위는 선택한
    컴파일 프로필의 Roslyn 검사입니다.
+
+   Unity DLL 스크립트의 최상위 문에 이미 CS8805가 있으면 경고를
+   표시하고 해당 문을 건너뜁니다. 다른 소스는 분석할 수 있습니다.
+   Unity 빌드 전에 최상위 문 오류를 고쳐야 합니다.
 
 6. 배포 빌드와 중단 작업 복구
    Unity Editor를 닫고 새 폴더를 지정하세요.
@@ -236,6 +240,10 @@ Windows x64 · 한국어 / English
    are available, set targets.responseDirectory to the project-relative
    path of the intended Library/Bee/artifacts/*.dag directory. UniSec
    verifies the selected compilation profile with Roslyn.
+
+   If a Unity DLL script already has CS8805 on a top-level statement,
+   UniSec warns and skips the statement while processing other source
+   code. Fix that existing error before building in Unity.
 
 6. Release copy and interrupted operations
    Close the Unity Editor and choose a new output folder.
