@@ -1,5 +1,5 @@
 ======================================================================
-UniSec 1.1.0 사용 설명서 / User Manual
+UniSec 1.2.1 사용 설명서 / User Manual
 Windows x64 · 한국어 / English
 ======================================================================
 
@@ -51,6 +51,8 @@ Windows x64 · 한국어 / English
    unisec backup             C# 소스와 설정을 ZIP으로 백업합니다.
    unisec restore --from <zip>
                              직전 상태를 백업하고 지정한 ZIP을 복원합니다.
+   unisec prepare-release --out <folder>
+                             멤버를 자동 선택해 빌드용 복사본을 준비합니다.
    unisec update             GitHub 릴리스의 새 실행 파일을 설치합니다.
    unisec language [english|korean]
                              오류 메시지와 도움말의 언어를 확인하거나 설정합니다.
@@ -70,6 +72,12 @@ Windows x64 · 한국어 / English
    unisec restore --from ".unisec\backups\saved.zip" --dry-run
 
 5. 변경 범위와 문제 해결
+   C# 소스에서만 참조를 변경하려면 unisec preview --world로 확인하고
+   Unity Editor를 닫은 뒤 unisec encode --world를 실행합니다. 확인
+   가능한 비공개 필드와 메서드도 대상이 됩니다. Unity 콜백과 직렬화
+   필드, 에셋에서 참조하는 이름은 보호합니다. 복원은 unisec decode를
+   사용합니다.
+
    기본 대상은 Assets 아래의 지역 변수, 지역 함수와 그 매개변수입니다.
    클래스명과 필드, Unity 생명주기 함수, 외부 API는 보존합니다.
    .unisec.json의 targets.excludeFiles와 targets.excludeSymbols에서
@@ -78,13 +86,35 @@ Windows x64 · 한국어 / English
    리플렉션, 조합한 문자열, 플러그인, 커스텀 직렬화가 참조하는 이름은
    이 옵션을 켜기 전에 제외 목록에 추가하세요.
 
+   targets.renamePrivateMembers에 "test.fibo"처럼 타입과 멤버의 정확한
+   이름을 넣으면 검토한 비공개 메서드와 그 매개변수를 선택할 수
+   있습니다. 필드를 선택하려면 비공개 정적 필드이거나
+   [System.NonSerialized]가 지정된 비공개 필드여야 합니다.
+   Unity 콜백과 직렬화 필드의 보호 규칙은 계속 적용됩니다.
+
    컴파일 응답이나 참조를 찾을 수 없으면 Unity Editor에서 스크립트
    컴파일을 다시 완료한 뒤 시도하세요. 여러 프로필 중 선택이 필요하면
    targets.responseDirectory에 실제 Library/Bee/artifacts/*.dag 폴더의
    프로젝트 상대 경로를 지정하세요. UniSec의 검증 범위는 선택한
    컴파일 프로필의 Roslyn 검사입니다.
 
-6. 비밀번호 및 백업 복구
+6. 배포 빌드와 중단 작업 복구
+   Unity Editor를 닫고 새 폴더를 지정하세요.
+
+   unisec prepare-release --out "..\MyGame-Release" --dry-run
+   unisec prepare-release --out "..\MyGame-Release"
+
+   빌드용 복사본에서 검증 가능한 메서드와 필드를 난독화합니다.
+   지원되는 텍스트 Unity 에셋은 직렬화 값과 프리팹 오버라이드가
+   유지되는지 검사합니다. 특정 멤버만 고르려면 --member Type.Member를
+   지정하세요. 완성된 복사본을 Unity에서 열어 빌드합니다.
+
+   일반 오류는 자동으로 롤백합니다. 강제 종료된 작업은 실행했던
+   명령에 맞춰 unisec encode -a 또는 unisec decode -a로 되돌립니다.
+   --abort도 같은 옵션입니다. --dry-run으로 복구 대상을 미리 보세요.
+   중단 이후 저장한 편집 내용이 있는 대상 파일은 덮어쓰지 않습니다.
+
+7. 비밀번호 및 백업 복구
    비밀번호를 잊었으면 unisec hint로 힌트를 확인하거나 unisec recover에
    복구 키를 입력하세요. 비밀번호를 바꾼 뒤에는 최신 설정을 다시
    백업하세요. 오래된 ZIP을 복원하면 당시 비밀번호가 다시 적용됩니다.
@@ -148,6 +178,8 @@ Windows x64 · 한국어 / English
    unisec backup             Save C# sources and settings to a ZIP.
    unisec restore --from <zip>
                              Back up current files and restore the ZIP.
+   unisec prepare-release --out <folder>
+                             Create a release copy with auto-selected members.
    unisec update             Install a newer executable from GitHub.
    unisec language [english|korean]
                              Show or set the language for errors and help.
@@ -167,6 +199,12 @@ Windows x64 · 한국어 / English
    unisec restore --from ".unisec\backups\saved.zip" --dry-run
 
 5. Scope and troubleshooting
+   Run unisec preview --world to review expanded source-only renaming.
+   Close the Unity Editor and run unisec encode --world to apply it to
+   verifiable private fields and methods. Unity callbacks, serialized
+   fields, and names referenced by assets are preserved. Use unisec
+   decode to restore the source names.
+
    By default, UniSec targets local variables, local functions, and
    their parameters in Assets. Class names, fields, Unity lifecycle
    methods, and public APIs are preserved. To exclude more files or
@@ -176,13 +214,36 @@ Windows x64 · 한국어 / English
    by reflection, built-up strings, plug-ins, or custom serialization
    before enabling this option.
 
+   Add an exact type and member name such as "test.fibo" to
+   targets.renamePrivateMembers to select a reviewed private method
+   and its parameters. Eligible fields must be private and either
+   static or explicitly marked [System.NonSerialized]. The safeguards
+   for Unity callbacks and serialized fields still apply.
+
    If compiler response files or references are missing, let the Unity
    Editor finish compiling scripts again and retry. If several profiles
    are available, set targets.responseDirectory to the project-relative
    path of the intended Library/Bee/artifacts/*.dag directory. UniSec
    verifies the selected compilation profile with Roslyn.
 
-6. Password and backup recovery
+6. Release copy and interrupted operations
+   Close the Unity Editor and choose a new output folder.
+
+   unisec prepare-release --out "..\MyGame-Release" --dry-run
+   unisec prepare-release --out "..\MyGame-Release"
+
+   Verifiable methods and fields are obfuscated in the release copy.
+   Supported text-format Unity assets are checked for preserved values
+   and prefab overrides. Use --member Type.Member to select particular
+   members. Build the resulting copy in Unity.
+
+   Ordinary errors trigger an automatic rollback. After an interrupted
+   operation, run unisec encode -a or unisec decode -a to match the
+   command that stopped. --abort is equivalent. Add --dry-run to preview
+   recovery. Recovery stops to protect affected files edited since the
+   interruption.
+
+7. Password and backup recovery
    If you forget the password, run unisec hint or enter the recovery
    key in unisec recover. Back up the latest settings after changing
    the password. Restoring an older ZIP reinstates its password.

@@ -53,7 +53,22 @@ unisec restore --from ".unisec\backups\saved.zip" --dry-run
 
 `--dry-run`을 지정하면 프로젝트 파일과 백업 ZIP을 생성하거나 수정하지 않습니다. 비밀번호와 복구 키는 실제 터미널에서만 입력할 수 있습니다. 소스 변경 시 Git 작업 트리에 미커밋 변경이 있으면 경고합니다.
 
+## 배포 빌드용 난독화
+
+Unity Editor에서 프로젝트의 스크립트 컴파일을 완료한 뒤 Editor를 닫고, 프로젝트 루트 바깥의 새 폴더를 지정합니다.
+
+```powershell
+unisec prepare-release --out "..\MyGame-Release" --dry-run
+unisec prepare-release --out "..\MyGame-Release"
+```
+
+`--member`를 생략하면 참조를 확인할 수 있는 비공개 메서드와 필드를 자동으로 선택합니다. 텍스트 Unity 에셋의 MonoBehaviour·ScriptableObject 직렬화 필드도 조건이 맞으면 빌드용 복사본에서 이름을 바꾸고 값과 프리팹 오버라이드를 검증합니다. Unity Editor에서 복사본을 열어 게임을 빌드하세요. 실행할 Editor를 선택하려면 `--editor <exe>`, 특정 멤버만 선택하려면 `--member Type.Member`를 한 번 이상 지정할 수 있습니다.
+
+Unity 생명주기 메서드, 이름으로 호출되는 UnityEvent·Animation Event 메서드, 검증할 수 없는 동적 참조나 애니메이션 바인딩은 보호합니다. 바이너리 에셋으로 직렬화 참조를 확인할 수 없으면 해당 범위를 건너뜁니다. 마이그레이션 후 값의 일치 여부를 확인할 수 없으면 빌드용 복사본을 확정하기 전에 중단합니다. [Unity 필드 이름 이전 문서](https://docs.unity3d.com/kr/6000.0/ScriptReference/Serialization.FormerlySerializedAsAttribute.html)
+
 ## 난독화 범위와 제외 설정
+
+`unisec preview --world`로 소스 전용 확대 모드를 미리 확인하고, Unity Editor를 닫은 뒤 `unisec encode --world`를 실행합니다. 참조를 확인할 수 있는 지역 변수, 매개변수, 비공개 필드와 메서드의 선언 및 사용처를 C# 파일에서 바꿉니다. Unity 콜백, 직렬화 필드, 에셋이나 문자열로 참조된 이름은 보호합니다. 복원에는 `unisec decode`를 사용합니다.
 
 기본 대상은 Roslyn으로 분석 가능한 지역 변수, 지역 함수와 그 매개변수입니다. 필드, 클래스명, Unity 수명주기 함수, Inspector·애니메이션에서 호출될 수 있는 인스턴스 메서드, 외부 API, 인터페이스 구현, 재정의를 보존합니다. `nameof`, 추론되는 익명 객체 및 튜플 멤버 이름, 확인 가능한 문자열 참조, 호출 인수 표현식처럼 이름 변경이 동작에 영향을 줄 수 있는 위치도 제외합니다.
 
@@ -65,7 +80,8 @@ unisec restore --from ".unisec\backups\saved.zip" --dry-run
   "excludeFiles": ["Assets/ThirdParty/*", "Assets/Editor/EntryPoint.cs"],
   "excludeSymbols": ["Game.Player", "Callback"],
   "responseDirectory": "Library/Bee/artifacts/1900b0aE.dag",
-  "renamePrivateMethods": false
+  "renamePrivateMethods": false,
+  "renamePrivateMembers": ["Game.Combat.CalculateScore"]
 }
 ```
 
@@ -73,11 +89,13 @@ unisec restore --from ".unisec\backups\saved.zip" --dry-run
 
 `renamePrivateMethods: true`는 일부 비공개 정적 메서드와 매개변수를 대상에 추가합니다. 텍스트 형식 Unity 에셋의 UnityEvent와 Animation Event 콜백 이름도 제외 판정에 사용합니다. 이 옵션을 쓸 때는 리플렉션, 조합된 문자열, 네이티브 플러그인, 바이너리 및 커스텀 직렬화가 참조하는 이름을 `excludeSymbols`에 추가합니다. [UnityEvent 소스](https://github.com/Unity-Technologies/UnityCsReference/blob/master/Runtime/Export/UnityEvent/UnityEvent.cs) · [Animation Event 소스](https://github.com/Unity-Technologies/UnityCsReference/blob/master/Editor/Mono/ImportSettings/AnimationClipInfoProperties.cs)
 
+`renamePrivateMembers`에는 코드에서 직접 참조하는 것으로 확인한 비공개 메서드와 대상 필드를 `네임스페이스.타입.멤버` 형식의 정확한 이름으로 적습니다. 네임스페이스가 없으면 `test.fibo`처럼 적습니다. 이 옵션으로 MonoBehaviour의 비공개 메서드와 그 매개변수도 지정할 수 있습니다. 필드는 비공개 정적 필드 또는 `[System.NonSerialized]`가 지정된 비공개 필드만 대상에 포함됩니다. Unity 콜백, 문자열 참조, 직렬화 필드 및 기존 제외 규칙은 계속 적용됩니다. [Unity 스크립트 직렬화](https://docs.unity3d.com/Manual/script-serialization.html)
+
 ## 분석과 검증 범위
 
 - Unity Bee의 `Library/Bee/artifacts/*.dag` 폴더에서 `.rsp`와 동반 `.rsp2`를 읽어 Unity의 어셈블리별 소스, 심볼, 메타데이터 참조를 사용합니다. 전체 소스를 포함하는 프로필이 여러 개면 `targets.responseDirectory`를 지정합니다.
 - 분석 범위의 C# 파일이 컴파일 응답에 빠져 있거나, 참조가 없거나, 소스 컴파일 진단에 오류가 있으면 작업을 중단합니다. 현재 플랫폼에서 제외된 스크립트 때문에 작업을 실행할 수 없는 프로젝트도 있습니다. 조건부 컴파일 지시문이 있는 파일은 인코딩 대상에서 제외합니다.
-- 검증 범위는 선택한 프로필의 Roslyn 소스 진단입니다. Unity 게임 빌드, 다른 플랫폼, 소스 생성기, 애널라이저, IL 후처리와 실행 동작은 별도로 검증해야 합니다. 씬, 프리팹, 애니메이션, 메타 파일은 변경 범위에서 제외합니다.
+- `encode`와 `decode`의 검증 범위는 선택한 프로필의 Roslyn 소스 진단입니다. 씬, 프리팹, 애니메이션, 메타 파일의 처리는 빌드용 복사본의 직렬화 마이그레이션에서 별도로 수행합니다. 게임 빌드와 플랫폼별 실행 동작을 별도로 검증하세요.
 - UTF-8과 BOM이 있는 UTF-16 및 UTF-32를 지원합니다. 들여쓰기, 줄 끝, BOM을 유지하며 인코딩을 적용하기 전에 원본으로 바이트 단위 복원이 가능한지 확인합니다. `_obf_`는 예약 접두사입니다. 식별자를 인증할 수 없거나, 복원하려는 이름이 새로 작성한 이름과 충돌하면 중단합니다.
 
 ## 키와 백업으로 복구
@@ -87,7 +105,7 @@ unisec restore --from ".unisec\backups\saved.zip" --dry-run
 - 비밀번호를 잊으면 `unisec recover`에서 복구 키를 입력합니다. 암호를 바꾼 뒤에는 최신 설정을 백업합니다. 오래된 ZIP으로 설정을 복원하면 당시 비밀번호가 다시 필요합니다.
 - 설정을 잃었거나 작업이 중단되면 동일한 프로젝트의 신뢰할 수 있는 ZIP을 선택합니다. `unisec restore --from <zip> --dry-run`으로 변경 내역을 확인한 뒤 실제 복원을 실행합니다. 설정 파일과 그 백업을 모두 잃으면 비밀번호와 복구 키가 있어도 기존 이름을 복원할 수 없습니다.
 - ZIP은 소스와 설정을 평문으로 담고 SHA-256 체크섬으로 손상을 검사합니다. 복원은 ZIP에 들어 있는 파일만 덮어쓰고 이후 추가된 파일은 유지합니다. Unity 에셋과 메타 파일은 별도로 백업합니다.
-- 파일별 원자적 교체와 오류 발생 시 롤백을 사용합니다. 전원 장애나 강제 종료로 일부 파일이 교체됐으면 자동 백업으로 복원합니다.
+- 일반 오류는 자동으로 롤백합니다. 강제 종료 등으로 작업 기록이 남으면 `unisec encode -a` 또는 `unisec decode -a`를 중단된 명령에 맞춰 실행하세요. `--abort`도 사용할 수 있고 `--dry-run`을 추가해 복구 대상만 확인할 수 있습니다. 작업 이후 따로 수정한 대상 파일이 있으면 그 내용을 보호하기 위해 복구를 중단합니다. 같은 백업은 `restore --from`으로 직접 지정할 수 있습니다.
 
 ## 프로젝트 구조 및 테스트
 
