@@ -21,6 +21,8 @@ GitHub 릴리스에는 `v1.1.0`처럼 `vMAJOR.MINOR.PATCH` 형식의 정식 태�
 
 ## 사용
 
+`unisec language korean`으로 오류 메시지와 `unisec help`의 언어를 한국어로 바꾸고, `unisec language english`로 영어로 바꿀 수 있습니다. 기본값은 영어입니다. `unisec language`로 현재 설정을 확인할 수 있으며, 설정은 사용자별로 저장되어 모든 프로젝트에 적용됩니다. `MANUAL.txt`에서는 한국어와 영어 설명을 모두 볼 수 있습니다.
+
 1. Unity Editor에서 대상 플랫폼의 스크립트 컴파일이 완료됐는지 확인합니다. 코드와 설정을 변경하기 전에 Unity Editor와 외부 편집기를 닫습니다.
 2. 프로젝트 루트나 하위 폴더에서 `unisec init`을 실행합니다. 3자 이상의 비밀번호와 선택 사항인 힌트를 입력하고, 한 번 표시되는 복구 키를 별도로 보관합니다.
 3. `unisec backup`으로 ZIP 백업을 만들고 안전한 별도 위치에 복사합니다.
