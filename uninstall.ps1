@@ -4,6 +4,10 @@ $destination = Join-Path $installDir 'unisec.exe'
 if (Test-Path -LiteralPath $destination -PathType Leaf) {
     Remove-Item -LiteralPath $destination
 }
+$previous = $destination + '.previous'
+if (Test-Path -LiteralPath $previous -PathType Leaf) {
+    Remove-Item -LiteralPath $previous
+}
 if ((Test-Path -LiteralPath $installDir -PathType Container) -and
     -not (Get-ChildItem -LiteralPath $installDir -Force | Select-Object -First 1)) {
     Remove-Item -LiteralPath $installDir

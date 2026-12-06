@@ -13,10 +13,16 @@ dotnet publish .\src\UniSec\UniSec.csproj -c Release -r win-x64 --self-contained
 .\scripts\install.ps1
 ```
 
+## 업데이트
+
+`unisec update --dry-run`으로 새 버전이 있는지 확인하고, `unisec update`로 현재 실행한 Windows x64 실행 파일을 갱신합니다. 이 명령은 [munz-cpu/unisec_dev의 공개 GitHub 릴리스](https://github.com/munz-cpu/unisec_dev/releases)를 사용합니다. 업데이트가 포함된 버전을 처음 설치할 때는 배포 ZIP에서 설치 스크립트를 한 번 실행합니다.
+
+GitHub 릴리스에는 `v1.1.0`처럼 `vMAJOR.MINOR.PATCH` 형식의 정식 태그를 지정하고, 대응하는 이름의 ZIP(예를 들어 `UniSec-1.1.0-win-x64.zip`)을 Assets에 첨부합니다. ZIP 최상단의 `unisec.exe` 버전은 태그와 일치해야 합니다. UniSec은 GitHub가 제공하는 SHA-256을 검증한 다음 실행 파일을 교체하고, 직전 실행 파일을 `unisec.exe.previous`로 보관합니다.
+
 ## 사용
 
 1. Unity Editor에서 대상 플랫폼의 스크립트 컴파일이 완료됐는지 확인합니다. 코드와 설정을 변경하기 전에 Unity Editor와 외부 편집기를 닫습니다.
-2. 프로젝트 루트나 하위 폴더에서 `unisec init`을 실행합니다. 12자 이상의 비밀번호와 선택 사항인 힌트를 입력하고, 한 번 표시되는 복구 키를 별도로 보관합니다.
+2. 프로젝트 루트나 하위 폴더에서 `unisec init`을 실행합니다. 3자 이상의 비밀번호와 선택 사항인 힌트를 입력하고, 한 번 표시되는 복구 키를 별도로 보관합니다.
 3. `unisec backup`으로 ZIP 백업을 만들고 안전한 별도 위치에 복사합니다.
 4. `unisec preview`에서 대상 파일과 제외 사유를 확인한 뒤 `unisec encode`를 실행합니다.
 5. `unisec verify`로 컴파일 입력과 변환된 식별자를 검사합니다. 필요한 Unity 플랫폼에서 스크립트 컴파일 및 동작을 검증합니다. 원래 이름이 필요하면 `unisec decode`를 실행합니다.
@@ -40,6 +46,7 @@ unisec restore --from ".unisec\backups\saved.zip" --dry-run
 | `verify` | 현재 코드와 복원 계획을 Roslyn으로 검사하고 난독화된 이름을 인증합니다. |
 | `backup` | C# 소스와 프로젝트 설정을 `.unisec/backups` 아래 ZIP 파일에 저장합니다. |
 | `restore --from <zip>` | 직전 상태를 별도로 백업하고 지정한 ZIP의 소스와 설정을 복원합니다. |
+| `update` | 공개 GitHub 릴리스에서 새 Windows x64 실행 파일을 받아 설치합니다. |
 | `help`, `version` | 도움말과 버전을 출력합니다. |
 
 `--dry-run`을 지정하면 프로젝트 파일과 백업 ZIP을 생성하거나 수정하지 않습니다. 비밀번호와 복구 키는 실제 터미널에서만 입력할 수 있습니다. 소스 변경 시 Git 작업 트리에 미커밋 변경이 있으면 경고합니다.
@@ -89,6 +96,7 @@ unisec restore --from ".unisec\backups\saved.zip" --dry-run
 | `src/UniSec/Obfuscation.cs` | 의미 분석, 제외 판정, 이름 변환 |
 | `src/UniSec/Security.cs` | 설정, 마스터 키 보호, 식별자 암호화 |
 | `src/UniSec/ProjectFiles.cs` | 프로젝트 탐색, 변경 반영, 롤백, ZIP 백업 |
+| `src/UniSec/ReleaseUpdater.cs` | 공개 GitHub 릴리스 조회, 다운로드 검증, 실행 파일 교체 |
 | `scripts/` | Windows 설치 및 제거 |
 | `tests/UniSec.Tests/` | 자동화 통합 및 회귀 테스트 |
 

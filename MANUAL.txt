@@ -1,5 +1,5 @@
 ======================================================================
-UniSec 1.0.0 사용 설명서 / User Manual
+UniSec 1.1.0 사용 설명서 / User Manual
 Windows x64 · 한국어 / English
 ======================================================================
 
@@ -18,10 +18,17 @@ Windows x64 · 한국어 / English
    있습니다. CMD나 PowerShell을 새로 열고 unisec version으로 확인하세요.
    제거할 때는 배포 폴더에서 .\uninstall.ps1을 실행하세요.
 
+   unisec update --dry-run으로 새 버전을 확인하고, unisec update로
+   설치하세요. 업데이트 명령이 포함된 버전은 ZIP에서 처음 한 번
+   설치합니다. 배포자는 munz-cpu/unisec_dev의 공개 릴리스에
+   v1.1.0 같은 정식 태그와 UniSec-1.1.0-win-x64.zip 같은 대응
+   배포 파일을 등록합니다. 직전 실행 파일은 unisec.exe.previous에
+   보관됩니다.
+
 3. 처음 사용하는 순서
    1) 대상 플랫폼에서 Unity 스크립트 컴파일을 완료한 뒤 Editor와
       외부 편집기를 닫습니다.
-   2) 프로젝트 폴더에서 unisec init을 실행합니다. 12자 이상의 비밀번호를
+   2) 프로젝트 폴더에서 unisec init을 실행합니다. 3자 이상의 비밀번호를
       두 번 입력하고, 필요하면 힌트를 설정합니다. 한 번만 표시되는
       복구 키는 프로젝트와 별도로 보관합니다.
    3) unisec backup을 실행하고 .unisec/backups의 ZIP을 안전한 위치에
@@ -44,6 +51,7 @@ Windows x64 · 한국어 / English
    unisec backup             C# 소스와 설정을 ZIP으로 백업합니다.
    unisec restore --from <zip>
                              직전 상태를 백업하고 지정한 ZIP을 복원합니다.
+   unisec update             GitHub 릴리스의 새 실행 파일을 설치합니다.
    unisec help               도움말을 표시합니다.
    unisec version            버전을 표시합니다.
 
@@ -100,11 +108,18 @@ Windows x64 · 한국어 / English
    Open a new CMD or PowerShell window and run unisec version to check.
    To uninstall, run .\uninstall.ps1 from the release folder.
 
+   Run unisec update --dry-run to check for a newer version and
+   unisec update to install it. Install the first updater-enabled version
+   from its ZIP. Publish a public release in munz-cpu/unisec_dev with a
+   stable tag such as v1.1.0 and the matching asset, for example
+   UniSec-1.1.0-win-x64.zip. The previous executable is kept as
+   unisec.exe.previous.
+
 3. First-time workflow
    1) Let Unity finish compiling scripts for your target platform, then
       close the Editor and any external editors.
    2) Run unisec init from the project folder. Enter a password of at
-      least 12 characters twice and provide an optional hint. Store the
+      least 3 characters twice and provide an optional hint. Store the
       recovery key separately from the project. It is shown once.
    3) Run unisec backup and copy the ZIP from .unisec/backups to a safe
       location.
@@ -126,6 +141,7 @@ Windows x64 · 한국어 / English
    unisec backup             Save C# sources and settings to a ZIP.
    unisec restore --from <zip>
                              Back up current files and restore the ZIP.
+   unisec update             Install a newer executable from GitHub.
    unisec help               Display command help.
    unisec version            Display the version.
 
