@@ -1,5 +1,5 @@
 ======================================================================
-UniSec 1.2.3 사용 설명서 / User Manual
+UniSec 1.2.4 사용 설명서 / User Manual
 Windows x64 · 한국어 / English
 ======================================================================
 
@@ -20,7 +20,7 @@ Windows x64 · 한국어 / English
 
    unisec update --dry-run으로 새 버전을 확인하고, unisec update로
    설치하세요. 업데이트 명령이 포함된 버전은 ZIP에서 처음 한 번
-   설치합니다. 배포자는 munz-cpu/unisec_dev의 공개 릴리스에
+   설치합니다. 배포자는 munz-cpu/unisec의 공개 릴리스에
    v1.1.0 같은 정식 태그와 UniSec-1.1.0-win-x64.zip 같은 대응
    배포 파일을 등록합니다. 직전 실행 파일은 unisec.exe.previous에
    보관됩니다.
@@ -156,7 +156,7 @@ Windows x64 · 한국어 / English
 
    Run unisec update --dry-run to check for a newer version and
    unisec update to install it. Install the first updater-enabled version
-   from its ZIP. Publish a public release in munz-cpu/unisec_dev with a
+   from its ZIP. Publish a public release in munz-cpu/unisec with a
    stable tag such as v1.1.0 and the matching asset, for example
    UniSec-1.1.0-win-x64.zip. The previous executable is kept as
    unisec.exe.previous.

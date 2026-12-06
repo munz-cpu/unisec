@@ -15,7 +15,7 @@ dotnet publish .\src\UniSec\UniSec.csproj -c Release -r win-x64 --self-contained
 
 ## 업데이트
 
-`unisec update --dry-run`으로 새 버전이 있는지 확인하고, `unisec update`로 현재 실행한 Windows x64 실행 파일을 갱신합니다. 이 명령은 [munz-cpu/unisec_dev의 공개 GitHub 릴리스](https://github.com/munz-cpu/unisec_dev/releases)를 사용합니다. 업데이트가 포함된 버전을 처음 설치할 때는 배포 ZIP에서 설치 스크립트를 한 번 실행합니다.
+`unisec update --dry-run`으로 새 버전이 있는지 확인하고, `unisec update`로 현재 실행한 Windows x64 실행 파일을 갱신합니다. 이 명령은 [배포 저장소 munz-cpu/unisec의 공개 GitHub 릴리스](https://github.com/munz-cpu/unisec/releases)를 사용합니다. 업데이트가 포함된 버전을 처음 설치할 때는 배포 ZIP에서 설치 스크립트를 한 번 실행합니다.
 
 GitHub 릴리스에는 `v1.1.0`처럼 `vMAJOR.MINOR.PATCH` 형식의 정식 태그를 지정하고, 대응하는 이름의 ZIP(예를 들어 `UniSec-1.1.0-win-x64.zip`)을 Assets에 첨부합니다. ZIP 최상단의 `unisec.exe` 버전은 태그와 일치해야 합니다. UniSec은 GitHub가 제공하는 SHA-256을 검증한 다음 실행 파일을 교체하고, 직전 실행 파일을 `unisec.exe.previous`로 보관합니다.
 
